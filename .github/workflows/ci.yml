@@ -16,6 +16,10 @@ jobs:
     name: Test & Quality
     runs-on: ubuntu-latest
 
+    strategy:
+      matrix:
+        node-version: [ 18, 20, 24 ]
+
     services:
       postgres:
         image: postgres:18-alpine
@@ -31,10 +35,6 @@ jobs:
         ports:
           - 5432:5432
 
-    strategy:
-      matrix:
-        node-version: [ 18, 20, 24 ]
-
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -42,7 +42,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
-          node-version: 'lts/*'
+          node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
       - name: Install dependencies
@@ -72,14 +72,6 @@ jobs:
           name: codecov-umbrella
           token: ${{ secrets.CODECOV_TOKEN }}
         if: always()
-
-      - name: Matrix Testing
-        uses: actions/setup-node@v6
-        with:
-          node-version: ${{ matrix.node-version }}
-          cache: 'npm'
-
-      - run: npm test
 
   build:
     name: Build Docker Image
