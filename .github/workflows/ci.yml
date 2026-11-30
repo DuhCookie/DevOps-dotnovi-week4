@@ -31,6 +31,10 @@ jobs:
         ports:
           - 5432:5432
 
+    strategy:
+      matrix:
+        node-version: [ 18, 20, 24 ]
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v6
@@ -68,6 +72,14 @@ jobs:
           name: codecov-umbrella
           token: ${{ secrets.CODECOV_TOKEN }}
         if: always()
+
+      - name: Matrix Testing
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: 'npm'
+
+      - run: npm test
 
   build:
     name: Build Docker Image
@@ -116,5 +128,6 @@ jobs:
       - name: Run npm audit
         run: npm audit --audit-level=high
         continue-on-error: true
+
 
 #TestCommit
